@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoTokyo - City Interface</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background: #000;
+            color: #0ff;
+            overflow-x: hidden;
+        }
+        
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                transparent 50%,
+                rgba(0, 255, 255, 0.02) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 9999;
+            animation: scanline 8s linear infinite;
+        }
+        
+        @keyframes scanline {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100%; }
+        }
+        
+        .glitch {
+            animation: glitch 3s infinite;
+        }
+        
+        @keyframes glitch {
+            0%, 90%, 100% { transform: translate(0); }
+            91% { transform: translate(-2px, 2px); }
+            92% { transform: translate(2px, -2px); }
+            93% { transform: translate(-2px, -2px); }
+        }
+        
+        nav {
+            background: rgba(0, 0, 0, 0.95);
+            border-bottom: 2px solid #f0f;
+            padding: 1rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        
+        nav .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: #f0f;
+            text-shadow: 0 0 20px #f0f, 0 0 40px #f0f;
+            display: inline-block;
+        }
+        
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+            float: right;
+            margin-top: 0.5rem;
+        }
+        
+        nav a {
+            color: #0ff;
+            text-decoration: none;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+        }
+        
+        nav a:hover {
+            color: #f0f;
+            text-shadow: 0 0 10px #f0f;
+        }
+        
+        .hero {
+            height: 100vh;
+            background: 
+                linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.9)),
+                url('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=1920&q=80') center/cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,0,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .hero-content {
+            text-align: center;
+            z-index: 10;
+            padding: 2rem;
+        }
+        
+        .hero h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 6rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, #0ff, #f0f, #ff0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 30px rgba(0,255,255,0.5);
+        }
+        
+        .hero p {
+            font-size: 1.5rem;
+            color: #0ff;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 10px #0ff;
+        }
+        
+        .status-bar {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+        
+        .status-item {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid #0ff;
+            padding: 1rem 2rem;
+            border-radius: 5px;
+        }
+        
+        .status-item span {
+            display: block;
+            font-size: 2rem;
+            color: #f0f;
+            font-weight: bold;
+            text-shadow: 0 0 10px #f0f;
+        }
+        
+        .section {
+            padding: 5rem 2rem;
+            position: relative;
+            background: 
+                linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.95)),
+                url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1920&q=80') center/cover fixed;
+        }
+        
+        .section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #f0f, transparent);
+        }
+        
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            color: #f0f;
+            text-align: center;
+            margin-bottom: 3rem;
+            text-shadow: 0 0 20px #f0f;
+        }
+        
+        .districts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .district-card {
+            background: linear-gradient(135deg, rgba(0,255,255,0.05), rgba(255,0,255,0.05));
+            border: 2px solid #0ff;
+            padding: 2rem;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .district-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #0ff, #f0f, #ff0, #0ff);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .district-card:hover::before {
+            opacity: 1;
+        }
+        
+        .district-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 40px rgba(255,0,255,0.4);
+            border-color: #f0f;
+        }
+        
+        .district-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: #f0f;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px #f0f;
+        }
+        
+        .district-card .tag {
+            display: inline-block;
+            background: rgba(255,0,255,0.2);
+            border: 1px solid #f0f;
+            padding: 0.3rem 1rem;
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            color: #f0f;
+        }
+        
+        .district-card p {
+            color: #0ff;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+        
+        .danger-level {
+            display: flex;
+            gap: 0.3rem;
+            margin-top: 1rem;
+        }
+        
+        .danger-level span {
+            width: 30px;
+            height: 5px;
+            background: #222;
+        }
+        
+        .danger-level span.active {
+            background: #f00;
+            box-shadow: 0 0 10px #f00;
+        }
+        
+        .slang-section {
+            background: 
+                linear-gradient(rgba(255,0,255,0.03), rgba(0,0,0,0.95)),
+                url('https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1920&q=80') center/cover fixed;
+        }
+        
+        .slang-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .slang-item {
+            background: rgba(0,0,0,0.8);
+            border-left: 3px solid #0ff;
+            padding: 1.5rem;
+        }
+        
+        .slang-item .term {
+            color: #f0f;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 5px #f0f;
+        }
+        
+        .slang-item .definition {
+            color: #0ff;
+            font-size: 0.9rem;
+        }
+        
+        .food-stalls {
+            background: 
+                linear-gradient(rgba(0,255,255,0.03), rgba(0,0,0,0.95)),
+                url('https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=1920&q=80') center/cover fixed;
+        }
+        
+        .stalls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .stall-card {
+            background: linear-gradient(rgba(0,0,0,0.9), rgba(0,0,0,0.95));
+            border: 2px solid #ff0;
+            padding: 1.5rem;
+            position: relative;
+        }
+        
+        .stall-card::after {
+            content: '¥';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 3rem;
+            color: rgba(255,255,0,0.1);
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .stall-card h4 {
+            color: #ff0;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 10px #ff0;
+        }
+        
+        .stall-card .price {
+            color: #0ff;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+        }
+        
+        .stall-card .desc {
+            color: #aaa;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .survival-tips {
+            background: 
+                linear-gradient(rgba(255,0,0,0.05), rgba(0,0,0,0.95)),
+                url('https://images.unsplash.com/photo-1518005020951-eccb494ad742?w=1920&q=80') center/cover fixed;
+        }
+        
+        .tips-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .tip {
+            background: rgba(0,0,0,0.9);
+            border-left: 5px solid #f00;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        
+        .tip::before {
+            content: '⚠';
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 2rem;
+            color: #f00;
+            text-shadow: 0 0 20px #f00;
+        }
+        
+        .tip h4 {
+            color: #f00;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px #f00;
+        }
+        
+        .tip p {
+            color: #0ff;
+            line-height: 1.6;
+        }
+        
+        .dashboard {
+            background: 
+                linear-gradient(rgba(0,0,0,0.95), rgba(0,0,0,0.98)),
+                url('https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1920&q=80') center/cover fixed;
+            padding: 3rem 2rem;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .data-panel {
+            background: rgba(0,255,255,0.05);
+            border: 2px solid #0ff;
+            padding: 2rem;
+            position: relative;
+        }
+        
+        .data-panel h4 {
+            color: #f0f;
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+        
+        .data-value {
+            font-size: 2.5rem;
+            color: #0ff;
+            font-weight: bold;
+            text-shadow: 0 0 20px #0ff;
+        }
+        
+        .data-label {
+            color: #666;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #222;
+            margin-top: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: linear-gradient(90deg, #0ff, #f0f);
+            animation: progress 2s ease-in-out infinite;
+        }
+        
+        .progress-bar[data-value="85"]::after { width: 85%; }
+        .progress-bar[data-value="92"]::after { width: 92%; }
+        .progress-bar[data-value="67"]::after { width: 67%; }
+        .progress-bar[data-value="78"]::after { width: 78%; }
+        
+        @keyframes progress {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        footer {
+            background: #000;
+            border-top: 2px solid #f0f;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        footer p {
+            color: #666;
+            font-size: 0.8rem;
+        }
+        
+        .secret-panel {
+            background: rgba(255,0,0,0.05);
+            border: 2px dashed #f00;
+            padding: 2rem;
+            max-width: 800px;
+            margin: 3rem auto;
+            text-align: center;
+        }
+        
+        .secret-panel h4 {
+            color: #f00;
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px #f00;
+        }
+        
+        .secret-panel input {
+            background: #000;
+            border: 2px solid #f00;
+            color: #0ff;
+            padding: 1rem;
+            width: 300px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1rem;
+        }
+        
+        .secret-panel button {
+            background: #f00;
+            color: #000;
+            border: none;
+            padding: 1rem 2rem;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            margin-left: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .secret-panel button:hover {
+            box-shadow: 0 0 20px #f00;
+            transform: scale(1.05);
+        }
+        
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 3rem;
+            }
+            
+            nav ul {
+                float: none;
+                flex-direction: column;
+                gap: 1rem;
+                margin-top: 1rem;
+            }
+            
+            .status-bar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="scanlines"></div>
+    
+    <nav>
+        <div class="logo glitch">NEOTOKYO</div>
+        <ul>
+            <li><a href="#districts">Districts</a></li>
+            <li><a href="#slang">Slang</a></li>
+            <li><a href="#food">Food</a></li>
+            <li><a href="#survival">Survival</a></li>
+            <li><a href="#data">Data</a></li>
+        </ul>
+    </nav>
+
+    <div class="hero">
+        <div class="hero-content">
+            <h1 class="glitch">NEOTOKYO</h1>
+            <p>Welcome to the Grid // Population: 47.3M // Year: 2087</p>
+            <div class="status-bar">
+                <div class="status-item">
+                    <small>THREAT LEVEL</small>
+                    <span>HIGH</span>
+                </div>
+                <div class="status-item">
+                    <small>CORP CONTROL</small>
+                    <span>89%</span>
+                </div>
+                <div class="status-item">
+                    <small>SYSTEM STATUS</small>
+                    <span>ONLINE</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section id="districts" class="section">
+        <h2 class="section-title">// CITY DISTRICTS</h2>
+        <div class="districts">
+            <div class="district-card">
+                <h3>SHIBUYA NEXUS</h3>
+                <span class="tag">COMMERCIAL</span>
+                <p>The beating heart of NeoTokyo's consumer culture. Holographic billboards stretch into the smog-filled sky. Corp drones monitor every transaction. The neon never sleeps here.</p>
+                <p><strong>Notable:</strong> Mega-Mall Complex, Neural Implant District</p>
+                <div class="danger-level">
+                    <span class="active"></span>
+                    <span class="active"></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+
+            <div class="district-card">
+                <h3>THE UNDERCITY</h3>
+                <span class="tag">LAWLESS</span>
+                <p>Beneath the gleaming towers lies the real NeoTokyo. Black market tech, illegal augments, and data runners operate in the perpetual darkness. NCPD doesn't patrol here.</p>
+                <p><strong>Notable:</strong> Cyber Clinic Row, Data Havens</p>
+                <div class="danger-level">
+                    <span class="active"></span>
+                    <span class="active"></span>
+                    <span class="active"></span>
+                    <span class="active"></span>
+                    <span class="active"></span>
+                </div>
+            </div>
+
+            <div class="district-card">
+                <h3>AKIHABARA SECTOR</h3>
+                <span class="tag">TECH HUB</span>
+                <p>Where yesterday's cutting edge becomes today's street tech. Hackers, modders, and tech priests gather in cramped workshops. The smell of solder and ozone fills the air.</p>
+                <p><strong>Notable:</strong> Tech Markets, Drone Racing Arena</p>
+                <div class="danger-level">
+                    <span class="active"></span>
+                    <span class="active"></span>
+                    <span class="active"></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+
+            <div class="district-card">
+                <h3>CORPORATE HEIGHTS</h3>
+                <span class="tag">RESTRICTED</span>
+                <p>Glass and steel pierce the clouds. The megacorps rule from here with absolute authority. Entry requires clearance level 9 or higher. Automated turrets ensure compliance.</p>
+                <p><strong>Notable:</strong> Zaibatsu Tower, Executive Landing Pads</p>
+                <div class="danger-level">
+                    <span class="active"></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+
+            <div class="district-card">
+                <h3>NEON GARDENS</h3>
+                <span class="tag">ENTERTAINMENT</span>
+                <p>Vice and virtual reality blend seamlessly. Pleasure houses, braindance parlors, and synth bars cater to every desire. Your credits spend fast here, and so do your memories.</p>
+                <p><strong>Notable:</strong> Red Light Matrix, Dream Dens</p>
+                <div class="danger-level">
+                    <span class="active"></span>
+                    <span class="active"></span>
+                    <span class="active"></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+
+            <div class="district-card">
+                <h3>THE SPRAWL</h3>
+                <span class="tag">RESIDENTIAL</span>
+                <p>Miles of identical hab-blocks house the masses. Life is cheap, space is expensive. Gang territories shift daily. Most residents never leave the sector they're born in.</p>
+                <p><strong>Notable:</strong> Food Synth Factories, Public Neural Terminals</p>
+                <div class="danger-level">
+                    <span class="active"></span>
+                    <span class="active"></span>
+                    <span class="active"></span>
+                    <span class="active"></span>
+                    <span></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="slang" class="section slang-section">
+        <h2 class="section-title">// LOCAL SLANG DECODER</h2>
+        <div class="slang-grid">
+            <div class="slang-item">
+                <div class="term">CHOOM</div>
+                <div class="definition">Friend, buddy. Someone you trust to watch your back in the streets.</div>
+            </div>
+            <div class="slang-item">
+                <div class="term">ZEROED</div>
+                <div class="definition">Killed, eliminated. When someone gets flatlined permanently.</div>
+            </div>
+            <div class="slang-item">
+                <div class="term">EDDIES</div>
+                <div class="definition">Money, credits. The universal language of NeoTokyo.</div>
+            </div>
+            <div class="slang-item">
+                <div class="term">CHROMED</div>
+                <div class="definition">Heavily augmented with cybernetics. More machine than human.</div>
+            </div>
+            <div class="slang-item">
+                <div class="term">GONK</div>
+                <div class="definition">Idiot, fool. Someone who doesn't know what they're doing.</div>
+            </div>
+            <div class="slang-item">
+                <div class="term">NETRUNNER</div>
+                <div class="definition">Hacker who dives deep into the Net. Digital ghost, data thief.</div>
+            </div>
+            <div class="slang-item">
+                <div class="term">PREEM</div>
+                <div class="definition">Premium quality. The best of the best.</div>
+            </div>
+            <div class="slang-item">
+                <div class="term">FLATLINE</div>
+                <div class="definition">To die, especially in the Net. When your heart stops and doesn't restart.</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="food" class="section food-stalls">
+        <h2 class="section-title">// STREET FOOD VENDORS</h2>
+        <div class="stalls-grid">
+            <div class="stall-card">
+                <h4>Cyber Ramen Cart</h4>
+                <div class="price">¥45 / bowl</div>
+                <div class="desc">Synthetic noodles in bio-engineered broth. Popular with wage slaves during night shifts. Rumored to contain mild stimulants.</div>
+            </div>
+            <div class="stall-card">
+                <h4>Synth-Sushi Station</h4>
+                <div class="price">¥120 / plate</div>
+                <div class="desc">Lab-grown fish that never saw an ocean. Tastes almost like the real thing. The wasabi is definitely real though.</div>
+            </div>
+            <div class="stall-card">
+                <h4>Neon Takoyaki</h4>
+                <div class="price">¥35 / serving</div>
+                <div class="desc">Glowing octopus balls that light up your digestive tract. The bioluminescence wears off in 6-8 hours. Probably.</div>
+            </div>
+            <div class="stall-card">
+                <h4>Street Yakitori Grill</h4>
+                <div class="price">¥60 / stick</div>
+                <div class="desc">Mystery meat on a stick. Don't ask questions. Best enjoyed after dark with a cold Synth-Asahi.</div>
+            </div>
+            <div class="stall-card">
+                <h4>Neural Coffee Stand</h4>
+                <div class="price">¥25 / cup</div>
+                <div class="desc">Caffeine mixed with nootropics. Jacks directly into your nervous system. Warning: May cause digital hallucinations.</div>
+            </div>
+            <div class="stall-card">
+                <h4>Miso Drone Delivery</h4>
+                <div class="price">¥40 / bowl</div>
+                <div class="desc">Traditional miso soup delivered by micro-drone to your location. Hot, fast, and only occasionally drops your order.</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="survival" class="section survival-tips">
+        <h2 class="section-title">// SURVIVAL PROTOCOLS</h2>
+        <div class="tips-container">
+            <div class="tip">
+                <h4>NEVER TRUST A CORP</h4>
+                <p>The megacorps don't care about you. You're a resource to be exploited. Read every contract three times. The fine print will kill you faster than a bullet.</p>
+            </div>
+            <div class="tip">
+                <h4>KEEP YOUR CYBERWARE UPDATED</h4>
+                <p>Outdated firmware is an invitation to hackers. Visit a street ripperdoc monthly for patches. The official corp clinics report everything to the NCPD.</p>
+            </div>
+            <div class="tip">
+                <h4>AVOID THE UNDERCITY AFTER 2200</h4>
+                <p>The gangs own the night down there. If you must go, travel in groups and carry protection. Neural scramblers are cheap insurance.</p>
+            </div>
+            <div class="tip">
+                <h4>ENCRYPT EVERYTHING</h4>
+                <p>Corporate surveillance is everywhere. Use burner devices for sensitive communications. Assume every public terminal is compromised.</p>
+            </div>
+            <div class="tip">
+                <h4>KNOW YOUR EXITS</h4>
+                <p>Every building, every alley, every situation. Always have an escape route planned. The runners who don't plan ahead don't stay alive long.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="data" class="section dashboard">
+        <h2 class="section-title">// CITY DATASTREAM</h2>
+        <div class="dashboard-grid">
+            <div class="data-panel">
+                <h4>AIR QUALITY INDEX</h4>
+                <div class="data-value">347</div>
+                <div class="data-label">HAZARDOUS - FILTER REQUIRED</div>
+                <div class="progress-bar" data-value="85"></div>
+            </div>
+            <div class="data-panel">
+                <h4>CRIME RATE</h4>
+                <div class="data-value">92%</div>
+                <div class="data-label">ELEVATED THREAT LEVEL</div>
+                <div class="progress-bar" data-value="92"></div>
+            </div>
+            <div class="data-panel">
+                <h4>NEURAL NETWORK LOAD</h4>
+                <div class="data-value">67%</div>
+                <div class="data-label">OPTIMAL PERFORMANCE</div>
+                <div class="progress-bar" data-value="67"></div>
+            </div>
+            <div class="data-panel">
+                <h4>CORP SURVEILLANCE</h4>
+                <div class="data-value">78%</div>
+                <div class="data-label">HIGH MONITORING</div>
+                <div class="progress-bar" data-value="78"></div>
+            </div>
+        </div>
+
+        <div class="secret-panel">
+            <h4>[ SECURE ACCESS TERMINAL ]</h4>
+            <p style="color: #f00; margin-bottom: 1rem;">AUTHORIZED PERSONNEL ONLY</p>
+            <input type="password" placeholder="ENTER ACCESS CODE..." id="accessCode">
+            <button onclick="checkAccess()">DECRYPT</button>
+            <p id="accessMsg" style="color: #0ff; margin-top: 1rem; display: none;"></p>
+        </div>
+    </section>
+
+    <footer>
+        <p>
